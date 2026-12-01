@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "car-soccer", "runtimeExecutable": "python3", "runtimeArgs": ["../serve.py", "8783"], "port": 8783 }
+  ]
+}

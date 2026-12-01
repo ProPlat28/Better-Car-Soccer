@@ -1,0 +1,290 @@
+/* Car Soccer main menu (offline build), styled after the Rocket League main menu:
+   a stack of dark slanted bars at the lower left, white uppercase labels, blue highlight, player banner. */
+#cs-menu {
+  --cs-bar: rgba(12, 16, 28, .82); --cs-bar-edge: rgba(255, 255, 255, .06);
+  --cs-hi1: #2a76ff; --cs-hi2: rgba(42, 118, 255, .0); --cs-ink: #ffffff; --cs-dim: rgba(255, 255, 255, .64);
+  position: fixed; inset: 0; z-index: 2147483000; display: none; color: var(--cs-ink); user-select: none;
+  font-family: Archivo, "Segoe UI", system-ui, sans-serif;
+}
+body.cs-menu-open #cs-menu { display: block; }
+
+/* button stacks */
+#cs-menu .cs-screen { position: absolute; left: 0; bottom: 21vh; display: none; flex-direction: column; gap: 6px; width: min(380px, 78vw); }
+#cs-menu .cs-screen.is-active { display: flex; }
+
+#cs-menu button.cs-btn {
+  all: unset; box-sizing: border-box; cursor: pointer; display: block; position: relative;
+  padding: 9px 48px 9px 30px; min-height: 42px;
+  font: 500 clamp(18px, 1.55vw, 23px)/1.15 Archivo, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: var(--cs-ink);
+  background: var(--cs-bar); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  box-shadow: inset 0 1px 0 var(--cs-bar-edge);
+  transition: background .1s, padding-left .1s;
+}
+#cs-menu button.cs-btn small { display: block; margin-top: 3px; font: 500 12px/1.2 Archivo, sans-serif; letter-spacing: .02em; text-transform: none; color: var(--cs-dim); }
+#cs-menu button.cs-btn:hover, #cs-menu button.cs-btn:focus-visible {
+  outline: none; padding-left: 36px;
+  background: linear-gradient(90deg, var(--cs-hi1) 0%, rgba(42, 118, 255, .78) 55%, rgba(30, 80, 180, .55) 100%);
+}
+#cs-menu button.cs-btn:hover small, #cs-menu button.cs-btn:focus-visible small { color: rgba(255, 255, 255, .85); }
+#cs-menu button.cs-btn[disabled] { cursor: default; color: rgba(255, 255, 255, .38); pointer-events: none; }
+#cs-menu button.cs-btn[disabled] small { color: rgba(255, 255, 255, .3); }
+
+/* player banner, bottom left */
+#cs-menu .cs-player { position: absolute; left: 14px; bottom: 5.5vh; display: flex; align-items: center; height: 62px; }
+#cs-menu .cs-name { height: 46px; display: flex; align-items: center; padding: 0 44px 0 24px; min-width: 240px;
+  font: 600 20px/1 Archivo, sans-serif; letter-spacing: .04em; color: #fff;
+  background: linear-gradient(90deg, #2867c9, #1f4f9e); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+#cs-menu .cs-status { position: absolute; left: 30px; bottom: calc(21vh - 30px); color: var(--cs-dim); font: 500 13px/1.4 Archivo, sans-serif; }
+
+/* in-game return button */
+
+/* while the main menu is open, the in-game HUD is hidden */
+body.cs-menu-open #car-button, body.cs-menu-open #match-button, body.cs-menu-open .hud-tool, body.cs-menu-open [class*="boost-meter"], body.cs-menu-open [class*="scoreboard"], body.cs-menu-open .ball-cam, body.cs-menu-open [id*="ball-cam"], body.cs-menu-open .match-message, body.cs-menu-open .boost, body.cs-menu-open .cursor-hint { visibility: hidden !important; }
+
+@media (max-width: 640px) {
+  #cs-menu .cs-screen { bottom: 18vh; }
+  #cs-menu .cs-name { min-width: 160px; font-size: 16px; }
+}
+
+/* the game's own loading screen is not shown: the menu appears at once and the stadium fades in behind it when ready
+   (a startup error is still shown) */
+#loading[data-state="loading"] { opacity: 0 !important; pointer-events: none !important; }
+
+/* ---------------------------------------------------------------- Garage (Rocket League style) */
+#cs-menu .cs-garage { position: absolute; inset: 0; bottom: auto; width: auto; height: 100%; }
+#cs-menu .cs-garage.is-active { display: block; }
+#cs-menu[data-screen="garage"] .cs-player { display: none; }
+#cs-menu .cs-gpanel {
+  position: absolute; left: 22px; top: 22px; bottom: 96px; width: min(560px, 46vw); display: flex; flex-direction: column;
+  padding: 12px 14px 14px; border: 2px solid #2b6db3; border-radius: 6px;
+  background: linear-gradient(180deg, rgba(14, 52, 96, .93), rgba(8, 30, 58, .93)); box-shadow: 0 8px 40px rgba(0, 0, 0, .45);
+}
+#cs-menu .cs-gtabs { display: flex; gap: 4px; padding-bottom: 10px; border-bottom: 2px solid rgba(80, 160, 255, .35); }
+#cs-menu .cs-gtab { all: unset; cursor: pointer; display: grid; place-items: center; width: 74px; height: 52px; border-radius: 4px;
+  color: #cfe6ff; background: rgba(30, 90, 160, .55); transition: background .1s; }
+#cs-menu .cs-gtab:hover, #cs-menu .cs-gtab:focus-visible { background: rgba(60, 130, 220, .8); outline: none; }
+#cs-menu .cs-gtab.is-on { width: 110px; color: #0d3f78; background: linear-gradient(180deg, #ffffff, #d7ecff); }
+#cs-menu .cs-ghead { padding: 10px 6px 12px; }
+#cs-menu .cs-gtitle { margin: 0; font: 300 clamp(42px, 4.6vw, 64px)/1 Archivo, sans-serif; text-transform: uppercase; letter-spacing: .01em; color: #e9f4ff; }
+#cs-menu .cs-gcount { margin: 6px 0 0; font: 600 15px/1 Archivo, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #8fc8ff; }
+#cs-menu .cs-ggrid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-content: start; padding: 2px 4px 2px 2px; }
+#cs-menu .cs-gcard { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: flex; flex-direction: column; align-items: center;
+  aspect-ratio: 1 / .82; padding: 8px 6px 10px; border: 2px solid rgba(80, 150, 230, .25); border-radius: 3px;
+  background: radial-gradient(ellipse at 50% 40%, rgba(40, 110, 140, .55), rgba(6, 30, 46, .95) 70%); transition: border-color .1s, box-shadow .1s; }
+#cs-menu .cs-gcard:hover, #cs-menu .cs-gcard:focus-visible { outline: none; border-color: #9fdcff; box-shadow: 0 0 0 2px rgba(159, 220, 255, .35), inset 0 0 22px rgba(120, 200, 255, .25); }
+#cs-menu .cs-gcard.is-equipped { border-color: #ffffff; background: radial-gradient(ellipse at 50% 40%, rgba(80, 170, 210, .6), rgba(10, 44, 70, .95) 70%); }
+#cs-menu .cs-gthumb { width: 100%; flex: 1; min-height: 0; object-fit: contain; }
+#cs-menu .cs-gswatch { flex: 1; display: grid; place-items: center; width: 100%; color: var(--c); filter: drop-shadow(0 0 14px var(--c)); }
+#cs-menu .cs-glabel { margin-top: 4px; font: 500 clamp(14px, 1.2vw, 18px)/1.1 Archivo, sans-serif; color: #e9f4ff; text-align: center; }
+#cs-menu .cs-gcheck { position: absolute; top: 8px; right: 8px; display: none; width: 28px; height: 28px; place-items: center; border-radius: 4px;
+  font: 700 18px/1 Archivo, sans-serif; color: #0d3f78; background: #ffffff; }
+#cs-menu .cs-gcard.is-equipped .cs-gcheck { display: grid; }
+#cs-menu .cs-ginfo { position: absolute; left: calc(min(560px, 46vw) + 44px); top: 22px; width: min(520px, 40vw); padding: 14px 18px 16px;
+  border: 2px solid #3cc48f; border-radius: 4px; background: linear-gradient(180deg, rgba(20, 92, 70, .9), rgba(10, 50, 40, .9)); }
+#cs-menu .cs-ginfo-name { margin: 0; font: 400 clamp(24px, 2.4vw, 38px)/1.05 Archivo, sans-serif; text-transform: uppercase; color: #fff; }
+#cs-menu .cs-ginfo-type { margin: 6px 0 0; font: 500 clamp(15px, 1.3vw, 20px)/1 Archivo, sans-serif; color: #79f0b8; }
+#cs-menu .cs-ginfo-note { margin: 14px 0 0; font: 400 14px/1.3 Archivo, sans-serif; color: rgba(255, 255, 255, .82); }
+#cs-menu button.cs-btn.cs-gback { position: absolute; left: 22px; bottom: 32px; width: 220px; }
+#cs-menu[data-screen="garage"] .cs-status { left: 270px; bottom: 44px; }
+@media (max-width: 760px) {
+  #cs-menu .cs-gpanel { width: auto; right: 22px; bottom: 150px; }
+  #cs-menu .cs-ginfo { left: 22px; right: 22px; top: auto; bottom: 86px; width: auto; padding: 10px 14px; }
+}
+
+#cs-menu .cs-gswatch:has(.cs-gboost) { filter: none; }
+#cs-menu .cs-gboost { width: 100%; height: 100%; max-height: 150px; object-fit: contain; pointer-events: none; }
+
+/* paint finish tab */
+#cs-menu .cs-ggrid.cs-gpaint { display: block; }
+#cs-menu .cs-gteams { display: flex; gap: 8px; margin-bottom: 10px; }
+#cs-menu .cs-gteams button, #cs-menu .cs-gresetpaint { all: unset; cursor: pointer; padding: 7px 14px; text-transform: uppercase; font-size: 15px; background: rgba(20, 60, 110, .8); border: 1px solid rgba(120, 190, 255, .4); }
+#cs-menu .cs-gteams button.is-on { background: #fff; color: #0d3f78; }
+#cs-menu .cs-gteams button:hover:not(.is-on), #cs-menu .cs-gresetpaint:hover { background: rgba(60, 130, 220, .9); }
+#cs-menu .cs-gswatches { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; max-width: 420px; margin-bottom: 12px; }
+#cs-menu .cs-gsw { all: unset; cursor: pointer; aspect-ratio: 1; box-sizing: border-box; }
+#cs-menu .cs-gsw:hover { outline: 2px solid #fff; z-index: 1; transform: scale(1.15); }
+#cs-menu .cs-gsw.is-on { outline: 3px solid #fff; box-shadow: 0 0 0 1px #000 inset; }
+#cs-menu .cs-gslots { display: flex; gap: 8px; margin-bottom: 10px; }
+#cs-menu .cs-gslots button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 5px; text-transform: uppercase; font-size: 15px; background: rgba(20, 60, 110, .8); border: 1px solid rgba(120, 190, 255, .4); }
+#cs-menu .cs-gslots button i { display: block; width: 44px; height: 24px; border-radius: 3px; border: 1px solid rgba(255,255,255,.5); }
+#cs-menu .cs-gslots button.is-on { border-color: #fff; background: rgba(60, 130, 220, .9); }
+#cs-menu .cs-gsw { position: relative; }
+#cs-menu .cs-gsw.is-on { outline: none; box-shadow: none; }
+#cs-menu .cs-gsw.is-on::after { content: ""; position: absolute; inset: 22%; background: #fff; border: 1px solid rgba(0,0,0,.55); border-radius: 2px; }
+body.cs-menu-open .ball-cam-indicator { display: none !important; }
+
+/* Play: centred popup instead of the left-hand stack */
+#cs-menu[data-screen="play"]::before, #cs-menu[data-screen="freeplay"]::before, #cs-menu[data-screen="botmatch"]::before, #cs-menu[data-screen="private"]::before, #cs-menu[data-screen="lobby"]::before, #cs-menu[data-screen="profile"]::before, #cs-menu[data-screen="privatehub"]::before, #cs-menu[data-screen="join"]::before { content: ""; position: fixed; inset: 0; background: rgba(0, 0, 0, .5); }
+#cs-menu .cs-screen[data-screen="play"], #cs-menu .cs-screen[data-screen="freeplay"], #cs-menu .cs-screen[data-screen="botmatch"], #cs-menu .cs-screen[data-screen="private"], #cs-menu .cs-screen[data-screen="lobby"], #cs-menu .cs-screen[data-screen="profile"], #cs-menu .cs-screen[data-screen="privatehub"], #cs-menu .cs-screen[data-screen="join"] {
+  left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: min(460px, 88vw); gap: 8px; padding: 26px 30px 24px;
+  background: rgba(8, 14, 28, .94); border: 1px solid rgba(120, 190, 255, .35); box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+}
+#cs-menu .cs-screen[data-screen="play"]::before, #cs-menu .cs-screen[data-screen="freeplay"]::before, #cs-menu .cs-screen[data-screen="botmatch"]::before, #cs-menu .cs-screen[data-screen="private"]::before, #cs-menu .cs-screen[data-screen="lobby"]::before, #cs-menu .cs-screen[data-screen="profile"]::before, #cs-menu .cs-screen[data-screen="privatehub"]::before, #cs-menu .cs-screen[data-screen="join"]::before { content: "Play"; display: block; margin-bottom: 6px; font: 600 28px/1 Archivo, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+#cs-menu .cs-screen[data-screen="play"] .cs-back, #cs-menu .cs-screen[data-screen="freeplay"] .cs-back, #cs-menu .cs-screen[data-screen="botmatch"] .cs-back, #cs-menu .cs-screen[data-screen="private"] .cs-back, #cs-menu .cs-screen[data-screen="lobby"] .cs-back, #cs-menu .cs-screen[data-screen="profile"] .cs-back, #cs-menu .cs-screen[data-screen="privatehub"] .cs-back, #cs-menu .cs-screen[data-screen="join"] .cs-back { margin-top: 10px; align-self: flex-start; min-width: 160px; }
+#cs-menu .cs-screen[data-screen="freeplay"]::before { content: "Select Mode"; }
+
+/* Workshop: our own map browser; the game's dialog behind it stays open but invisible */
+#match-overlay[data-cs-workshop] { visibility: hidden !important; }
+#cs-menu[data-screen="workshop"]::before { content: ""; position: fixed; inset: 0; background: rgba(0, 0, 0, .55); }
+#cs-menu .cs-screen.cs-workshop {
+  left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: min(980px, 94vw); height: min(88vh, 900px); gap: 14px; padding: 22px;
+  background: #0d1420; border: 1px solid rgba(120, 190, 255, .3); box-shadow: 0 24px 70px rgba(0, 0, 0, .65);
+}
+#cs-menu .cs-workshop.is-active { display: flex; }
+#cs-menu .cs-whead { display: flex; align-items: center; justify-content: space-between; }
+#cs-menu .cs-whead h2 { margin: 0; font: 700 30px/1 Archivo, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+#cs-menu .cs-workshop .cs-back { width: auto; min-width: 140px; }
+#cs-menu .cs-wtools { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+#cs-menu .cs-wsearch { flex: 1 1 260px; display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 44px; background: #0a101a; border: 1px solid #2a3547; border-radius: 6px; color: #9aa7bb; }
+#cs-menu .cs-wsearch input { all: unset; flex: 1; color: #e8eefb; font: 500 15px Archivo, sans-serif; user-select: text; }
+#cs-menu .cs-wchips { display: flex; gap: 8px; flex-wrap: wrap; }
+#cs-menu .cs-wchips button { all: unset; cursor: pointer; padding: 10px 16px; border-radius: 6px; border: 1px solid transparent; color: #b9c4d8; font: 600 14px Archivo, sans-serif; }
+#cs-menu .cs-wchips button:hover, #cs-menu .cs-wchips button:focus-visible { background: #1a2436; }
+#cs-menu .cs-wchips button.is-on { background: #1d2a3d; border-color: #4a6a95; color: #fff; }
+#cs-menu .cs-wlist { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; }
+#cs-menu .cs-wcard { display: grid; grid-template-columns: 1.25fr 1fr; min-height: 290px; background: #131a26; border: 1px solid #2a3547; border-radius: 6px; overflow: hidden; }
+#cs-menu .cs-wcard img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#cs-menu .cs-wbody { padding: 26px 28px; display: flex; flex-direction: column; min-width: 0; }
+#cs-menu .cs-wbody h3 { margin: 0 0 14px; font: 800 clamp(30px, 3.6vw, 46px)/1.05 Archivo, sans-serif; color: #e6ebf7; }
+#cs-menu .cs-wby { margin: 0 0 14px; font: 500 13px Archivo, sans-serif; color: #9aa7bb; }
+#cs-menu .cs-wdesc { margin: 0; font: 400 16px/1.5 Archivo, sans-serif; color: #9aa7bb; }
+#cs-menu .cs-wacts { margin-top: auto; padding-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+#cs-menu .cs-wbtn { all: unset; cursor: pointer; box-sizing: border-box; text-align: center; padding: 14px; border-radius: 4px; font: 700 16px Archivo, sans-serif; background: #232e42; color: #e6ebf7; display: flex; align-items: center; justify-content: center; gap: 8px; }
+#cs-menu .cs-wbtn.is-play { background: #ff7d4d; color: #101010; }
+#cs-menu .cs-wbtn:hover, #cs-menu .cs-wbtn:focus-visible { filter: brightness(1.12); outline: 2px solid #fff; outline-offset: -2px; }
+#cs-menu .cs-wnote { margin: 0; font: 500 13px Archivo, sans-serif; color: #9aa7bb; }
+@media (max-width: 760px) { #cs-menu .cs-wcard { grid-template-columns: 1fr; } }
+#cs-menu .cs-screen[data-screen="botmatch"]::before { content: "Play vs Bots"; }
+#cs-menu .cs-screen[data-screen="botmatch"] { width: min(560px, 92vw); }
+#cs-menu .cs-opt { margin-bottom: 10px; }
+#cs-menu .cs-opt h4 { margin: 0 0 8px; font: 600 13px Archivo, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--cs-dim); }
+#cs-menu .cs-tog { all: unset; cursor: pointer; box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; margin-bottom: 6px; background: rgba(20, 60, 110, .55); border: 1px solid rgba(120, 190, 255, .3); text-transform: uppercase; font: 500 17px Archivo, sans-serif; }
+#cs-menu .cs-tog:hover, #cs-menu .cs-tog:focus-visible { background: rgba(60, 130, 220, .8); }
+#cs-menu .cs-tog i { position: relative; width: 46px; height: 24px; border-radius: 12px; background: #3a4558; transition: background .15s; }
+#cs-menu .cs-tog i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
+#cs-menu .cs-tog[aria-pressed="true"] i { background: #2a76ff; }
+#cs-menu .cs-tog[aria-pressed="true"] i::after { left: 25px; }
+#cs-menu .cs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#cs-menu .cs-chips button { all: unset; cursor: pointer; box-sizing: border-box; padding: 9px 14px; text-transform: uppercase; font: 500 15px Archivo, sans-serif; background: rgba(20, 60, 110, .55); border: 1px solid rgba(120, 190, 255, .3); }
+#cs-menu .cs-chips button:hover:not(:disabled), #cs-menu .cs-chips button:focus-visible { background: rgba(60, 130, 220, .8); }
+#cs-menu .cs-chips button.is-on { background: #fff; color: #0d3f78; }
+#cs-menu .cs-chips button:disabled { opacity: .4; cursor: not-allowed; }
+#cs-menu .cs-hint { margin: 6px 0 0; font: 400 12px Archivo, sans-serif; color: var(--cs-dim); }
+#cs-menu .cs-start { margin-top: 6px; }
+#cs-menu .cs-screen[data-screen="private"]::before { content: "Private Match"; }
+#cs-menu .cs-screen[data-screen="lobby"]::before { content: "Private Match"; }
+#cs-menu .cs-screen[data-screen="private"] { width: min(540px, 92vw); }
+#cs-menu .cs-pw { display: block; margin-top: 4px; }
+#cs-menu .cs-pw span { display: block; margin-bottom: 6px; font: 500 14px Archivo, sans-serif; text-transform: uppercase; color: var(--cs-dim); }
+#cs-menu .cs-pw em { font-style: normal; text-transform: none; opacity: .8; }
+#cs-menu .cs-pw input { box-sizing: border-box; width: 100%; padding: 11px 14px; background: rgba(8, 14, 28, .9); border: 1px solid rgba(120, 190, 255, .35); color: #fff; font: 500 16px Archivo, sans-serif; user-select: text; outline: none; }
+#cs-menu .cs-pw input:focus { border-color: #2a76ff; }
+#cs-menu .cs-pw input.is-req { border-color: #ff8e24; }
+#cs-menu .cs-screen[data-screen="privatehub"]::before { content: "Private Match"; }
+#cs-menu .cs-screen[data-screen="join"]::before { content: "Join Match"; }
+#cs-menu .cs-pw { position: relative; }
+#cs-menu .cs-pw input { padding-right: 44px; }
+#cs-menu .cs-eye { all: unset; cursor: pointer; position: absolute; right: 6px; bottom: 5px; width: 34px; height: 34px; display: grid; place-items: center; color: #cfe3ff; border-radius: 4px; }
+#cs-menu .cs-eye[hidden] { display: none; }
+#cs-menu .cs-eye:hover, #cs-menu .cs-eye:focus-visible { background: rgba(60, 130, 220, .6); color: #fff; }
+#cs-menu [hidden] { display: none !important; }
+#cs-menu .cs-screen[data-screen="lobby"], #cs-menu .cs-screen[data-screen="join"] { width: min(600px, 92vw); max-height: 92vh; overflow-y: auto; }
+#cs-menu .cs-lobbyinfo { margin: 0 0 8px; font-size: 14px; }
+#cs-menu .cs-copy { all: unset; cursor: pointer; padding: 7px 14px; border: 1px solid rgba(120, 190, 255, .5); text-transform: uppercase; font: 600 13px Archivo, sans-serif; }
+#cs-menu .cs-copy:hover, #cs-menu .cs-copy:focus-visible { background: rgba(60, 130, 220, .8); }
+#cs-menu .cs-lobbyteams { display: flex; gap: 12px; margin-bottom: 8px; }
+#cs-menu .cs-lteam { flex: 1; padding: 12px; min-height: 150px; display: flex; flex-direction: column; border: 1px solid transparent; }
+#cs-menu .cs-lteam--blue { background: linear-gradient(180deg, rgba(42, 118, 255, .35), rgba(22, 74, 168, .25)); border-color: rgba(42, 118, 255, .6); }
+#cs-menu .cs-lteam--orange { background: linear-gradient(180deg, rgba(255, 154, 56, .35), rgba(210, 83, 26, .25)); border-color: rgba(255, 154, 56, .6); }
+#cs-menu .cs-lteam h4 { margin: 0 0 8px; font: 700 18px Archivo, sans-serif; text-transform: uppercase; letter-spacing: .08em; }
+#cs-menu .cs-lteam ul { list-style: none; margin: 0 0 10px; padding: 0; flex: 1; font: 500 16px Archivo, sans-serif; }
+#cs-menu .cs-lteam li { padding: 3px 0; }
+#cs-menu .cs-lteam li.is-me { font-weight: 700; }
+#cs-menu .cs-lteam > button { all: unset; cursor: pointer; text-align: center; padding: 9px; text-transform: uppercase; font: 600 14px Archivo, sans-serif; background: rgba(0, 0, 0, .35); }
+#cs-menu .cs-lteam > button:hover:not(:disabled), #cs-menu .cs-lteam > button:focus-visible { background: rgba(255, 255, 255, .25); }
+#cs-menu .cs-lteam > button:disabled { opacity: .5; cursor: default; }
+#cs-menu .cs-pubs { display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto; }
+#cs-menu .cs-pub { all: unset; cursor: pointer; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; padding: 9px 14px; background: rgba(20, 60, 110, .55); border: 1px solid rgba(120, 190, 255, .3); }
+#cs-menu .cs-pub strong { font: 600 16px Archivo, sans-serif; }
+#cs-menu .cs-pub span { font: 400 12px Archivo, sans-serif; color: var(--cs-dim); }
+#cs-menu .cs-pub:hover, #cs-menu .cs-pub:focus-visible { background: rgba(60, 130, 220, .8); }
+#cs-menu .cs-screen[data-screen="profile"]::before { content: "Profile"; }
+#cs-menu .cs-screen[data-screen="profile"] { width: min(520px, 92vw); }
+#cs-menu button.cs-player { all: unset; box-sizing: border-box; position: absolute; left: 14px; bottom: 5.5vh; display: flex; align-items: center; height: 62px; cursor: pointer; }
+#cs-menu button.cs-player:hover .cs-name, #cs-menu button.cs-player:focus-visible .cs-name { filter: brightness(1.25); }
+#cs-menu:not([data-screen="main"]) .cs-player { display: none; }
+#cs-menu .cs-pmodes { margin-bottom: 10px; }
+#cs-menu .cs-pwho { margin: 0 0 12px; font: 700 26px Archivo, sans-serif; letter-spacing: .04em; }
+#cs-menu .cs-title { margin-right: 10px; font-weight: 700; letter-spacing: .04em; text-transform: none; }
+#cs-menu .cs-title.is-dev, #cs-menu .cs-lteam .is-dev { color: #39ff6a !important; text-shadow: 0 0 6px #39ff6a, 0 0 14px #1fd650, 0 0 26px rgba(57, 255, 106, .7); }
+#cs-menu .cs-tcolor { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+#cs-menu .cs-tcolor span { font: 500 14px Archivo, sans-serif; text-transform: uppercase; color: var(--cs-dim); }
+#cs-menu .cs-tcolor input[type=color] { width: 44px; height: 32px; padding: 0; border: 1px solid rgba(120, 190, 255, .5); background: none; cursor: pointer; }
+#cs-menu:is([data-screen="online"], [data-screen="matchmaking"], [data-screen="needprofile"])::before { content: ""; position: fixed; inset: 0; background: rgba(0, 0, 0, .5); }
+#cs-menu .cs-screen:is([data-screen="online"], [data-screen="matchmaking"], [data-screen="needprofile"]) {
+  left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: min(460px, 88vw); gap: 8px; padding: 26px 30px 24px;
+  background: rgba(8, 14, 28, .94); border: 1px solid rgba(120, 190, 255, .35); box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+}
+#cs-menu .cs-screen:is([data-screen="online"], [data-screen="matchmaking"], [data-screen="needprofile"])::before { display: block; margin-bottom: 6px; font: 600 28px/1 Archivo, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+#cs-menu .cs-screen[data-screen="online"]::before { content: "Online"; }
+#cs-menu .cs-screen[data-screen="matchmaking"]::before { content: "Matchmaking"; }
+#cs-menu .cs-screen[data-screen="needprofile"]::before { content: "Profile needed"; }
+#cs-menu .cs-screen:is([data-screen="online"], [data-screen="matchmaking"], [data-screen="needprofile"]) .cs-back { margin-top: 10px; align-self: flex-start; min-width: 160px; }
+#cs-menu .cs-mmstate { margin: 4px 0 0; font: 600 22px Archivo, sans-serif; }
+#cs-menu .cs-mmbar { height: 4px; margin: 10px 0 6px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+#cs-menu .cs-mmbar i { display: block; height: 100%; width: 35%; background: #2a76ff; animation: cs-mm 1.2s ease-in-out infinite; }
+@keyframes cs-mm { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
+#cs-menu .cs-name { flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1.1; gap: 2px; }
+#cs-menu .cs-title { margin: 0; font-size: 12px; letter-spacing: .06em; }
+#cs-menu .cs-ltitle { display: block; font: 700 12px Archivo, sans-serif; letter-spacing: .06em; }
+/* in-game pause box */
+#cs-pause, #cs-teambox { position: fixed; inset: 0; z-index: 2147483100; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .55); font-family: Archivo, "Segoe UI", system-ui, sans-serif; color: #fff; }
+#cs-pause[hidden], #cs-teambox[hidden] { display: none; }
+#cs-pause .cs-pbox, #cs-teambox .cs-pbox { width: min(420px, 88vw); display: flex; flex-direction: column; gap: 8px; padding: 26px 30px 26px; background: rgba(8, 14, 28, .95); border: 1px solid rgba(120, 190, 255, .35); box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+#cs-pause h2, #cs-teambox h2 { margin: 0 0 8px; font: 600 28px/1 Archivo, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+#cs-pause button, #cs-teambox button { all: unset; box-sizing: border-box; cursor: pointer; padding: 11px 24px; min-height: 42px; display: flex; align-items: center; font: 500 20px/1.15 Archivo, sans-serif; letter-spacing: .02em; text-transform: uppercase; background: rgba(12, 16, 28, .82); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+#cs-pause button:hover:not(:disabled), #cs-pause button:focus-visible, #cs-teambox button:hover:not(:disabled), #cs-teambox button:focus-visible { background: linear-gradient(90deg, #2a76ff 0%, rgba(42, 118, 255, .78) 55%, rgba(30, 80, 180, .55) 100%); }
+#cs-pause button:disabled, #cs-teambox button:disabled { opacity: .4; cursor: not-allowed; }
+#cs-pause [hidden] { display: none !important; }
+#cs-pause, #cs-confirm { position: fixed; inset: 0; z-index: 2147483100; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .55); font-family: Archivo, "Segoe UI", system-ui, sans-serif; color: #fff; }
+#cs-pause[hidden], #cs-confirm[hidden] { display: none; }
+#cs-pause .cs-pbox, #cs-confirm .cs-pbox { width: min(420px, 88vw); display: flex; flex-direction: column; gap: 8px; padding: 26px 30px 26px; background: rgba(8, 14, 28, .95); border: 1px solid rgba(120, 190, 255, .35); box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+#cs-pause h2, #cs-confirm h2 { margin: 0 0 8px; font: 600 28px/1 Archivo, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+#cs-pause button, #cs-confirm button { all: unset; box-sizing: border-box; cursor: pointer; padding: 11px 24px; min-height: 42px; display: flex; align-items: center; font: 500 20px/1.15 Archivo, sans-serif; letter-spacing: .02em; text-transform: uppercase; background: rgba(12, 16, 28, .82); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+#cs-pause button:hover:not(:disabled), #cs-pause button:focus-visible, #cs-confirm button:hover:not(:disabled), #cs-confirm button:focus-visible { background: linear-gradient(90deg, #2a76ff 0%, rgba(42, 118, 255, .78) 55%, rgba(30, 80, 180, .55) 100%); }
+#cs-pause button:disabled, #cs-confirm button:disabled { opacity: .4; cursor: not-allowed; }
+/* game buttons that are replaced by the menu: Garage, Play, Settings, our Menu button, and the Clips tools */
+#car-button, #match-button, #settings-button, .hud-clip-tools { display: none !important; }
+/* the Garage / Play / Settings buttons are gone, so the Ball cam label and the boost meter sit at the very bottom of the screen */
+.ball-cam-indicator { bottom: max(24px, var(--safe-bottom, 0px)) !important; }
+.boost { bottom: max(24px, var(--safe-bottom, 0px)) !important; }
+/* profile avatars */
+#cs-menu .cs-avatar { flex: none; width: 62px; height: 62px; margin-right: -8px; z-index: 1; border-radius: 10px; background: #10204a center / cover no-repeat; box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 4px 18px rgba(0, 0, 0, .45); }
+#cs-menu .cs-avatar.is-empty { background-image: radial-gradient(circle at 50% 38%, #8fd0ff 0 20%, #2a76ff 21% 46%, #10204a 47%); }
+#cs-menu .cs-avatar--big { width: 88px; height: 88px; margin: 0 16px 0 0; }
+#cs-menu .cs-pmehead { display: flex; align-items: flex-start; margin-bottom: 10px; }
+#cs-menu .cs-lav { display: inline-block; width: 22px; height: 22px; margin-right: 8px; vertical-align: middle; border-radius: 5px; background: #10204a center / cover no-repeat; }
+#cs-menu .cs-lav.is-empty { background-image: radial-gradient(circle at 50% 38%, #8fd0ff 0 20%, #2a76ff 21% 46%, #10204a 47%); }
+/* in-game scoreboard */
+#cs-score { position: fixed; inset: 0; z-index: 2147483050; display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh; pointer-events: none; font-family: Archivo, "Segoe UI", system-ui, sans-serif; color: #fff; }
+#cs-score[hidden] { display: none; }
+#cs-score .cs-sbox { display: flex; width: min(760px, 92vw); box-shadow: 0 16px 50px rgba(0, 0, 0, .55); }
+#cs-score .cs-steam { flex: 1; min-height: 120px; background: rgba(8, 14, 28, .88); }
+#cs-score .cs-steam h3 { margin: 0; padding: 10px 16px; font: 700 20px/1 Archivo, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+#cs-score .cs-steam--blue h3 { background: linear-gradient(90deg, #2a76ff, #164aa8); }
+#cs-score .cs-steam--orange h3 { background: linear-gradient(90deg, #d2531a, #ff9a38); text-align: right; }
+#cs-score ul { list-style: none; margin: 0; padding: 6px 10px 10px; }
+#cs-score li { display: flex; align-items: center; gap: 12px; padding: 7px 6px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+#cs-score .cs-steam--orange li { flex-direction: row-reverse; text-align: right; }
+#cs-score li.is-me { background: rgba(255, 255, 255, .1); }
+#cs-score li.is-empty { opacity: .5; justify-content: center; }
+#cs-score .cs-sav { flex: none; width: 40px; height: 40px; border-radius: 8px; background: #10204a center / cover no-repeat; box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); }
+#cs-score .cs-sav.is-empty { background-image: radial-gradient(circle at 50% 38%, #8fd0ff 0 20%, #2a76ff 21% 46%, #10204a 47%); }
+#cs-score .cs-stext { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+#cs-score .cs-stext b { font: 700 18px Archivo, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#cs-score .cs-stext small { font: 700 12px Archivo, sans-serif; letter-spacing: .06em; }
+#cs-score .is-dev { color: #39ff6a !important; text-shadow: 0 0 6px #39ff6a, 0 0 14px #1fd650, 0 0 26px rgba(57, 255, 106, .7); }
+/* the game's Settings sheet opened from the main menu sits above it */
+body.cs-menu-open #settings-overlay { z-index: 2147483200 !important; }
+#cs-padtest { position: fixed; left: 8px; top: 8px; z-index: 2147483600; margin: 0; padding: 10px 12px; max-width: 80vw; background: rgba(0, 0, 0, .82); color: #9fe870; font: 12px/1.4 ui-monospace, monospace; white-space: pre-wrap; pointer-events: none; }
+#cs-padtest[hidden] { display: none; }

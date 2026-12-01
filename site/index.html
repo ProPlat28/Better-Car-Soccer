@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
+    <link rel="icon" type="image/png" href="/android-chrome-512x512.png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#12376f" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Car Soccer</title>
+    <meta name="twitter:card" content="player" />
+    <meta name="twitter:title" content="Car Soccer" />
+    <meta name="twitter:description" content="Play Car Soccer. Free play, bot matches and multiplayer rooms." />
+    <meta name="twitter:image" content="https://car-soccer.com/android-chrome-512x512.png" />
+    <meta name="twitter:player" content="https://car-soccer.com/embed.html" />
+    <meta name="twitter:player:width" content="640" />
+    <meta name="twitter:player:height" content="640" />
+    <script type="module" crossorigin src="/assets/index-BGmFEd4x.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CYoZC40h.css">
+      <link rel="stylesheet" href="/menu.css?v=20261201q">
+    <script src="/menu.js?v=20261201q" defer></script>
+    <script src="/online.js?v=20261201q" defer></script>
+    <script src="/profile.js?v=20261201q" defer></script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      try { var k = "car-soccer.display-settings.v1", d = JSON.parse(localStorage.getItem(k) || "null"); if (d && d.carVisual === "realistic") { d.carVisual = "game-car"; localStorage.setItem(k, JSON.stringify(d)); } } catch (e) {}
+    </script>
+    <script>
+      try { localStorage.removeItem("car-soccer.last-mode.v1"); } catch (e) {}   /* always start in the standard 3D mode */
+    </script>
+    <div id="cs-loading" style="position:fixed;inset:0;z-index:2147483647;background:#12376f;color:#fff;display:flex;align-items:center;justify-content:center;font:600 28px system-ui,sans-serif;letter-spacing:.05em">Loading...</div>
+    <script>
+      (function(){var n=0,t=setInterval(function(){
+        var ld=document.getElementById("loading");
+        if(ld&&ld.getAttribute("data-state")==="error"){clearInterval(t);var e=document.getElementById("cs-loading");if(e)e.remove();return;} /* the game failed to start: show its error instead of "Loading..." forever */
+        if(!window.__csPlay||!document.querySelector("canvas")||document.getElementById("loading"))return;
+        if(++n<8)return; /* ~0.8s of rendered frames after the game's own loader is gone */
+        clearInterval(t);var l=document.getElementById("cs-loading");if(l)l.remove();
+      },100);})();
+    </script>
+
+  </body>
+</html>
