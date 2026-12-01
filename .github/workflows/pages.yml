@@ -27,6 +27,7 @@ jobs:
           sed -i -E 's#(src|href)="/#\1="./#g' site/*.html
           find site -name '*.js' -print0 | xargs -0 sed -i -E 's#(["`])/(assets|android)/#\1./\2/#g'
           find site -name '*.css' -print0 | xargs -0 sed -i -E 's#url\(/#url(./#g'
+          python3 .github/scripts/patch-sw-path.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
